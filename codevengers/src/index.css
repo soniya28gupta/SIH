@@ -1,0 +1,109 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: #0a0a1a;
+  color: #fff;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Splash Screen */
+#splash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg,#e3f2fd,#fff3e9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 100;
+  animation: backgroundFade 4s ease-in-out infinite alternate;
+  overflow: hidden;
+}
+
+@keyframes backgroundFade {
+  0% { background: linear-gradient(135deg,#e3f2fd,#fff3e9); }
+  100% { background: linear-gradient(135deg,#fff3e9,#e3f2fd); }
+}
+
+#logo {
+  font-size: 64px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  animation: bounceIn 1.5s ease forwards;
+  transform: scale(0.7);
+}
+
+#logo .hindi {
+  color: #f4511e;
+  margin-right: 8px;
+  animation: textSlideIn 1s ease forwards;
+  opacity: 0;
+}
+
+#logo .eng {
+  color: #0d47a1;
+  animation: textSlideIn 1s ease forwards;
+  animation-delay: 0.2s;
+  opacity: 0;
+}
+
+#logo .infinity {
+  font-size: 70px;
+  margin-left: 10px;
+  background: linear-gradient(45deg,#0d47a1,#43a047);
+  
+  -webkit-text-fill-color: transparent;
+  animation: spinInfinity 2s linear infinite, fadeIn 2s ease forwards;
+  animation-delay: 1.6s, 1.8s;
+  opacity: 0;
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@keyframes spinInfinity {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes textSlideIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+#tagline {
+  font-size: 20px;
+  margin-top: 20px;
+  color: #444;
+  opacity: 0;
+  animation: fadeInUp 1.5s ease forwards;
+  animation-delay: 2.8s;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
