@@ -7,10 +7,16 @@ export default function Home() {
         Welcome to Margdisha!
       </h1>
       <p style={{ fontSize: "20px", marginTop: "20px" }}>
-        Your pathway to career guidance, personalized assessments, and educational planning.
+        Your pathway to career guidance, personalized assessments, and
+        educational planning.
       </p>
       <div style={{ marginTop: "40px" }}>
-        {["Take Quiz", "View Personalized Report", "Get Recommendations", "Connect with Mentors"].map((step, idx) => (
+        {[
+          "Take Quiz",
+          "View Personalized Report",
+          "Get Recommendations",
+          "Connect with Mentors",
+        ].map((step, idx) => (
           <div key={idx} style={{ margin: "20px", fontSize: "18px" }}>
             {idx + 1}. {step}
           </div>

@@ -1,82 +1,137 @@
-import React, { useState, useEffect } from 'react';
-import Header from './components/Header';
-import Welcome from './components/Welcome';
-import Process from './components/Process';
-import Dashboard from './components/Dashboard';
-import Progress from './components/Progress';
-import Flashcards from './components/Flashcards';
-import About from './components/About';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import Chatbot from './components/Chatbot';
-import LoginModal from './components/LoginModal';
-import './App.css';
+// App.js
+import { useState, useEffect, useCallback, useMemo, memo } from "react";
+import Header from "./components/Header";
+import WelcomeSection from "./components/Welcome";
+import ProcessSection from "./components/Process";
+import DashboardSection from "./components/Dashboard";
+import ProgressSection from "./components/Progress";
+import FlashcardsSection from "./components/Flashcards";
+import AboutSection from "./components/About";
+import ContactSection from "./components/Contact";
+import Footer from "./components/Footer";
+import Chatbot from "./components/Chatbot";
+import LoginModal from "./components/LoginModal";
+import "./App.css";
+
+const SPLASH_DURATION = 3000;
+const STORAGE_KEY = "isLoggedIn";
+
+// Helpers
+const getStoredLoginState = () => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || false;
+  } catch {
+    return false;
+  }
+};
+
+const setStoredLoginState = (state) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+};
+
+// Splash Screen
+const SplashScreen = memo(() => (
+  <div className="splash" role="img" aria-label="MARG Disha loading screen">
+    <div className="logo">
+      <span className="hindi" lang="hi">
+        मार्ग
+      </span>
+      <span className="eng" lang="en">
+        Disha
+      </span>
+      <span className="infinity" aria-label="infinity symbol">
+        ∞
+      </span>
+    </div>
+    <div className="tagline">Guiding Careers. Shaping Futures.</div>
+  </div>
+));
+SplashScreen.displayName = "SplashScreen";
 
 function App() {
   const [showSplash, setShowSplash] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => getStoredLoginState());
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
+  // Splash timer
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowSplash(false);
-    }, 4500);
-
+    const timer = setTimeout(() => setShowSplash(false), SPLASH_DURATION);
     return () => clearTimeout(timer);
   }, []);
 
-  const handleLogin = () => {
+  // Persist login
+  useEffect(() => {
+    setStoredLoginState(isLoggedIn);
+  }, [isLoggedIn]);
+
+  // Handlers
+  const handleLogin = useCallback(() => {
     setIsLoggedIn(true);
     setShowLoginModal(false);
-    alert("Login successful! Welcome to MARG Disha.");
-  };
+  }, []);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     setIsLoggedIn(false);
-    alert("You have been logged out.");
-  };
+    setShowLoginModal(false);
+  }, []);
 
-  const handleLoginClick = () => {
+  const handleLoginClick = useCallback(() => {
     if (isLoggedIn) {
       handleLogout();
     } else {
       setShowLoginModal(true);
     }
-  };
+  }, [isLoggedIn, handleLogout]);
 
-  if (showSplash) {
-    return (
-      <div id="splash">
-        <div id="logo">
-          <span className="hindi">मार्ग</span>
-          <span className="eng">Disha</span>
-          <span className="infinity">∞</span>
-        </div>
-        <div id="tagline">Guiding Careers. Shaping Futures.</div>
-      </div>
-    );
-  }
+  const closeLoginModal = useCallback(() => setShowLoginModal(false), []);
+
+  // Static sections
+  const staticComponents = useMemo(
+    () => (
+      <>
+        <WelcomeSection />
+        <ProcessSection />
+        <ProgressSection />
+        <FlashcardsSection />
+        <AboutSection />
+        <ContactSection />
+      </>
+    ),
+    []
+  );
+
+  // Main content
+  const mainContent = useMemo(
+    () => (
+      <>
+        <Header
+          isLoggedIn={isLoggedIn}
+          onLoginClick={handleLoginClick}
+          activeSection={activeSection}
+          setActiveSection={setActiveSection}
+        />
+        <main>
+          {staticComponents}
+          {isLoggedIn && <DashboardSection />}
+        </main>
+        <Footer />
+        <Chatbot />
+      </>
+    ),
+    [isLoggedIn, handleLoginClick, activeSection, staticComponents]
+  );
+
+  if (showSplash) return <SplashScreen />;
 
   return (
-    <div id="main">
-      <Header 
-        isLoggedIn={isLoggedIn} 
-        onLoginClick={handleLoginClick} 
-      />
-      <Welcome />
-      <Process />
-      <Dashboard isLoggedIn={isLoggedIn} />
-      <Progress />
-      <Flashcards />
-      <About />
-      <Contact />
-      <Footer />
-      <Chatbot />
-      <LoginModal 
-        show={showLoginModal} 
-        onClose={() => setShowLoginModal(false)}
-        onLogin={handleLogin}
-      />
+    <div className="main">
+      {mainContent}
+      {showLoginModal && (
+        <LoginModal onClose={closeLoginModal} onLogin={handleLogin} />
+      )}
     </div>
   );
 }
